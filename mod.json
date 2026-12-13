@@ -1,0 +1,8 @@
+"settings": {
+  "batching":  { "type": "bool", "default": true,  "name": "Render por lotes" },
+  "culling":   { "type": "bool", "default": true,  "name": "Ocultar fuera de pantalla" },
+  "particles": { "type": "bool", "default": true,  "name": "Menos partículas" },
+  "glow":      { "type": "bool", "default": false, "name": "Sin sombras ni brillos" },
+  "bg":        { "type": "bool", "default": false, "name": "Fondo estático" },
+  "scale": { "type": "int", "default": 85, "min": 50, "max": 100, "name": "Escala de render" }
+}
