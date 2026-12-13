@@ -1,5 +1,5 @@
 {
-  "geode": "5.8.0",
+  "geode": "5.9.0",
   "gd": {
     "win": "2.2091",
     "android": "2.2091",
@@ -9,7 +9,7 @@
   "id": "bismuth.panel",
   "name": "Bismuth Panel",
   "version": "v1.0.0",
-  "developer": "Juanf",
+  "developer": "Tu nombre",
   "description": "Optimizador de render para Geometry Dash",
   "dependencies": {
     "geode.node-ids": ">=v1.23.3"
