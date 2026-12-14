@@ -17,12 +17,10 @@
   "settings": {
     "fps-cap": {
       "type": "int",
-      "name": "Límite de FPS",
-      "description": "Máximo de cuadros por segundo.",
+      "name": "Limite de FPS",
       "default": 60,
       "min": 30,
-      "max": 240,
-      "control": { "slider": true }
+      "max": 240
     },
     "batching": {
       "type": "bool",
@@ -36,7 +34,7 @@
     },
     "particles": {
       "type": "bool",
-      "name": "Menos partículas",
+      "name": "Menos particulas",
       "default": false
     },
     "glow": {
