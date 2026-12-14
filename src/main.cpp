@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 #include <algorithm>
+#include "flags.hpp"
 
 using namespace geode::prelude;
 
@@ -131,6 +132,7 @@ protected:
         std::string k = key;
         auto tog = CCMenuItemExt::createToggler(on, off, [k](CCMenuItemToggler* t) {
             Mod::get()->setSavedValue<bool>(k, !t->isToggled());
+            refreshFlags();
         });
         tog->toggle(Mod::get()->getSavedValue<bool>(k, false));
         tog->setScale(.55f);
@@ -172,16 +174,22 @@ protected:
                 this->addFpsButton(c, x, 56.f);
                 x += 55.f;
             }
-            this->addText("Rendimiento", -105.f, 22.f, .4f);
+            this->addText("Ahorro", -105.f, 22.f, .4f);
             this->addToggle("menu-saver", "Ahorro en menus (30 FPS)", -95.f, 0.f);
             this->addToggle("lbl-fps", "Mostrar FPS real", -95.f, -28.f);
         } else if (m_tab == 1) {
+            this->addText("Rendimiento", -105.f, 80.f, .4f);
+            this->addToggle("perf-particles", "Sin particulas", -95.f, 52.f);
+            this->addToggle("perf-death", "Sin efecto de muerte", 50.f, 52.f);
+            this->addToggle("perf-ldm", "LDM automatico", -95.f, 22.f);
+            this->addText("LDM aplica al entrar a un nivel", -105.f, -10.f, .3f);
+        } else if (m_tab == 2) {
             this->addText("Etiquetas en pantalla", -105.f, 80.f, .4f);
             this->addToggle("lbl-fps", "FPS real", -95.f, 52.f);
             this->addToggle("lbl-clock", "Reloj", 50.f, 52.f);
             this->addToggle("lbl-pct", "Porcentaje", -95.f, 22.f);
             this->addToggle("lbl-speed", "Velocidad", 50.f, 22.f);
-        } else if (m_tab == 2) {
+        } else if (m_tab == 3) {
             this->addText("Velocidad del juego", -105.f, 80.f, .4f);
             int s1[] = {25, 50, 75, 100};
             int s2[] = {125, 150, 175, 200};
@@ -211,9 +219,9 @@ protected:
         m_bgSprite->setColor({255, 140, 0});
         this->setTitle("Bismuth");
 
-        char const* names[] = {"FPS", "Etiquetas", "Juego", "Interfaz"};
-        float y = 62.f;
-        for (int i = 0; i < 4; i++) {
+        char const* names[] = {"FPS", "Rendim.", "Etiquetas", "Juego", "Interfaz"};
+        float y = 76.f;
+        for (int i = 0; i < 5; i++) {
             auto spr = ButtonSprite::create(names[i]);
             spr->setScale(.55f);
             auto btn = CCMenuItemExt::createSpriteExtra(spr, [this, i](CCMenuItemSpriteExtra*) {
@@ -279,5 +287,6 @@ class $modify(BismuthPause, PauseLayer) {
 
 $on_mod(Loaded) {
     g_speed = 1.f;
+    refreshFlags();
     tickFps();
 }
