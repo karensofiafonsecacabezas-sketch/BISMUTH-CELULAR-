@@ -296,8 +296,8 @@ protected:
             this->addToggle("ui-dim", "Translucidas", R, -76.f);
         } else if (m_tab == 4) {
             this->addSection("Atajos", 92.f);
-            this->addPill("Ajustes de Geometry Dash", -38.f, 62.f, 160.f, []() {
-                OptionsLayer::addToCurrentScene(false);
+            this->addPill("Cerrar menu", -38.f, 62.f, 160.f, [this]() {
+                this->onClose(nullptr);
             });
             this->addPill("Restablecer todo", 130.f, 62.f, 160.f, [this]() {
                 char const* keys[] = {
