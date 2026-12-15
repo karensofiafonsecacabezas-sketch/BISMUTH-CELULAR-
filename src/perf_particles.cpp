@@ -11,22 +11,22 @@ using namespace geode::prelude;
 static std::unordered_set<CCParticleSystem*> g_suppressed;
 
 class $modify(NoParticles, CCParticleSystem) {
-    void update(float dt) {
-        if (g_noParticles) {
-            if (this->isVisible()) {
-                g_suppressed.insert(this);
-                this->setVisible(false);
-            }
-            return;
-        }
-        if (g_suppressed.erase(this)) {
-            this->setVisible(true);
-        }
-        CCParticleSystem::update(dt);
-    }
+ void update(float dt) {
+ if (g_noParticles) {
+ if (this->isVisible()) {
+ g_suppressed.insert(this);
+ this->setVisible(false);
+ }
+ return;
+ }
+ if (g_suppressed.erase(this)) {
+ this->setVisible(true);
+ }
+ CCParticleSystem::update(dt);
+ }
 
-    void onExit() {
-        g_suppressed.erase(this);
-        CCParticleSystem::onExit();
-    }
+ void onExit() {
+ g_suppressed.erase(this);
+ CCParticleSystem::onExit();
+ }
 };
