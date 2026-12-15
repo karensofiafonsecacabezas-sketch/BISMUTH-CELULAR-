@@ -6,9 +6,9 @@ set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 # El nombre del proyecto DEBE coincidir con el "id" de mod.json.
 # Geode busca el binario como "<id>.<plataforma>.so" (p.ej. bismuth.panel.android64.so).
 # Si aqui se usa otro nombre, el launcher informa:
-#   "Unable to find platform binary under the name \"bismuth.panel.android64.so\""
+# "Unable to find platform binary under the name \"bismuth.panel.android64.so\""
 set(MOD_ID "bismuth.panel")
-project(${MOD_ID} VERSION 1.5.0)
+project(${MOD_ID} VERSION 1.5.1)
 
 # Add all source files inside src (recursively)
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.cpp)
@@ -18,9 +18,9 @@ add_library(${MOD_ID} SHARED ${SOURCES})
 set_target_properties(${MOD_ID} PROPERTIES OUTPUT_NAME "${MOD_ID}")
 
 if (NOT DEFINED ENV{GEODE_SDK})
-    message(FATAL_ERROR "Unable to find Geode SDK! Please define GEODE_SDK environment variable to point to Geode")
+ message(FATAL_ERROR "Unable to find Geode SDK! Please define GEODE_SDK environment variable to point to Geode")
 else()
-    message(STATUS "Found Geode: $ENV{GEODE_SDK}")
+ message(STATUS "Found Geode: $ENV{GEODE_SDK}")
 endif()
 
 add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
