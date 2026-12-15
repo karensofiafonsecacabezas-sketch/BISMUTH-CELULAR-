@@ -5,6 +5,7 @@
 #include <ctime>
 #include <cmath>
 #include <chrono>
+#include <thread>
 #include <string>
 #include <vector>
 #include <algorithm>
@@ -18,11 +19,15 @@ static float g_acc = 0.f;
 static int g_frames = 0;
 static int64_t g_appliedFps = 0;
 static auto g_start = std::chrono::steady_clock::now();
+static auto g_last = std::chrono::steady_clock::now();
 
 static ccColor3B const ORANGE = {255, 140, 0};
 static ccColor3B const DARK = {20, 22, 32};
 static ccColor3B const SIDE = {14, 16, 24};
+static ccColor3B const HEAD = {30, 32, 48};
+static ccColor3B const FOOT = {16, 18, 28};
 static ccColor3B const CARD = {36, 40, 58};
+static ccColor3B const CARD_ON = {92, 60, 16};
 static ccColor3B const PILL = {58, 64, 92};
 static ccColor3B const WHITE = {255, 255, 255};
 static ccColor3B const GRAY = {160, 166, 190};
@@ -32,10 +37,25 @@ static void applyFps(int64_t fps) {
     CCDirector::get()->setAnimationInterval(1.0 / static_cast<double>(fps));
 }
 
+static bool pauseOpen() {
+    auto scene = CCDirector::get()->getRunningScene();
+    if (!scene) return false;
+    auto kids = scene->getChildren();
+    if (!kids) return false;
+    for (auto child : CCArrayExt<CCNode*>(kids)) {
+        if (typeinfo_cast<PauseLayer*>(child)) return true;
+    }
+    return false;
+}
+
 static void tickFps() {
     auto m = Mod::get();
     int64_t cap = m->getSettingValue<int64_t>("fps-cap");
-    if (m->getSavedValue<bool>("menu-saver", false) && !PlayLayer::get()) {
+    bool inLevel = PlayLayer::get() != nullptr;
+    if (m->getSavedValue<bool>("menu-saver", false) && !inLevel) {
+        cap = std::min<int64_t>(cap, 30);
+    }
+    if (m->getSavedValue<bool>("pause-saver", false) && inLevel && pauseOpen()) {
         cap = std::min<int64_t>(cap, 30);
     }
     if (cap != g_appliedFps) {
@@ -103,6 +123,15 @@ static void refreshHud(float fps) {
 
 class $modify(VeritySchedulerHook, CCScheduler) {
     void update(float dt) {
+        if (g_appliedFps >= 30) {
+            auto target = std::chrono::duration<double>(1.0 / static_cast<double>(g_appliedFps));
+            auto el = std::chrono::steady_clock::now() - g_last;
+            if (el < target) {
+                std::this_thread::sleep_for(target - el);
+            }
+            g_last = std::chrono::steady_clock::now();
+        }
+
         g_acc += dt;
         g_frames++;
         if (g_acc >= 0.25f) {
@@ -165,6 +194,11 @@ protected:
 
     void addSection(char const* text, float y) {
         this->addText(text, -112.f, y, .45f, ORANGE);
+        auto sz = m_mainLayer->getContentSize();
+        auto line = makeBox(330.f, 2.f, PILL);
+        line->setPosition({sz.width / 2.f + 53.f, sz.height / 2.f + y - 11.f});
+        m_mainLayer->addChild(line, -4);
+        m_dyn.push_back(line);
     }
 
     void addNote(char const* text, float y) {
@@ -173,19 +207,23 @@ protected:
 
     void addToggle(char const* key, char const* name, float left, float y) {
         auto sz = m_mainLayer->getContentSize();
-        auto card = makeBox(160.f, 24.f, CARD);
+        std::string k = key;
+        bool cur = Mod::get()->getSavedValue<bool>(k, false);
+
+        auto card = makeBox(160.f, 24.f, cur ? CARD_ON : CARD);
         card->setPosition({sz.width / 2.f + left + 80.f, sz.height / 2.f + y});
         m_mainLayer->addChild(card, -4);
         m_dyn.push_back(card);
 
         auto on = CCSprite::createWithSpriteFrameName("GJ_checkOn_001.png");
         auto off = CCSprite::createWithSpriteFrameName("GJ_checkOff_001.png");
-        std::string k = key;
-        auto tog = CCMenuItemExt::createToggler(on, off, [k](CCMenuItemToggler* t) {
-            Mod::get()->setSavedValue<bool>(k, !t->isToggled());
+        auto tog = CCMenuItemExt::createToggler(on, off, [k, card](CCMenuItemToggler* t) {
+            bool now = !t->isToggled();
+            Mod::get()->setSavedValue<bool>(k, now);
+            card->setColor(now ? CARD_ON : CARD);
             refreshFlags();
         });
-        tog->toggle(Mod::get()->getSavedValue<bool>(k, false));
+        tog->toggle(cur);
         tog->setScale(.5f);
         m_buttonMenu->addChildAtPosition(tog, Anchor::Center, {left + 14.f, y});
         m_dyn.push_back(tog);
@@ -249,7 +287,11 @@ protected:
             this->addToggle("perf-particles", "Sin particulas", L, 62.f);
             this->addToggle("perf-death", "Sin efecto de muerte", R, 62.f);
             this->addToggle("perf-ldm", "LDM automatico", L, 32.f);
-            this->addNote("El LDM se aplica al entrar a un nivel que lo tenga", -4.f);
+            this->addToggle("perf-shake", "Sin sacudida de camara", R, 32.f);
+            this->addToggle("perf-trail", "Sin estela del jugador", L, 2.f);
+            this->addToggle("pause-saver", "Ahorro en pausa (30)", R, 2.f);
+            this->addToggle("menu-saver", "Ahorro en menus (30)", L, -28.f);
+            this->addNote("El LDM se aplica al entrar a un nivel que lo tenga", -54.f);
         } else if (m_tab == 1) {
             this->addSection("Limite de FPS", 92.f);
             float x = -90.f;
@@ -260,7 +302,7 @@ protected:
             this->addSection("Ahorro", 24.f);
             this->addToggle("menu-saver", "Ahorro en menus (30)", L, -4.f);
             this->addToggle("lbl-fps", "Mostrar FPS real", R, -4.f);
-            this->addNote("El limite no sube los FPS, solo pone un tope", -40.f);
+            this->addNote("El limite baja los FPS, no puede pasar de tu pantalla", -40.f);
         } else if (m_tab == 2) {
             this->addSection("Velocidad del juego", 92.f);
             this->addPill("-", -70.f, 62.f, 34.f, [this]() { this->stepSpeed(-0.05f); });
@@ -301,10 +343,10 @@ protected:
             });
             this->addPill("Restablecer todo", 130.f, 62.f, 160.f, [this]() {
                 char const* keys[] = {
-                    "perf-particles", "perf-death", "perf-ldm", "speed-gameplay",
-                    "menu-saver", "lbl-fps", "lbl-clock", "lbl-pct", "lbl-speed",
-                    "lbl-session", "ui-right", "ui-big", "ui-white", "ui-dim",
-                    "hide-pause-btn"
+                    "perf-particles", "perf-death", "perf-ldm", "perf-shake",
+                    "perf-trail", "pause-saver", "speed-gameplay", "menu-saver",
+                    "lbl-fps", "lbl-clock", "lbl-pct", "lbl-speed", "lbl-session",
+                    "ui-right", "ui-big", "ui-white", "ui-dim", "hide-pause-btn"
                 };
                 for (auto k : keys) Mod::get()->setSavedValue<bool>(k, false);
                 g_speed = 1.f;
@@ -336,19 +378,33 @@ protected:
         m_bgSprite->setColor(ORANGE);
         m_bgSprite->setZOrder(-10);
         auto sz = m_mainLayer->getContentSize();
+        float cx = sz.width / 2.f;
+        float cy = sz.height / 2.f;
 
         auto inner = makeBox(452.f, 252.f, DARK);
-        inner->setPosition({sz.width / 2.f, sz.height / 2.f});
+        inner->setPosition({cx, cy});
         m_mainLayer->addChild(inner, -6);
 
-        auto side = makeBox(108.f, 214.f, SIDE);
-        side->setPosition({sz.width / 2.f - 170.f, sz.height / 2.f - 2.f});
+        auto side = makeBox(108.f, 206.f, SIDE);
+        side->setPosition({cx - 170.f, cy - 6.f});
         m_mainLayer->addChild(side, -5);
+
+        auto head = makeBox(452.f, 26.f, HEAD);
+        head->setPosition({cx, cy + 113.f});
+        m_mainLayer->addChild(head, -3);
+
+        auto headLine = makeBox(452.f, 2.f, ORANGE);
+        headLine->setPosition({cx, cy + 100.f});
+        m_mainLayer->addChild(headLine, -2);
+
+        auto foot = makeBox(452.f, 18.f, FOOT);
+        foot->setPosition({cx, cy - 118.f});
+        m_mainLayer->addChild(foot, -5);
 
         this->setTitle("VERITY.MOD");
 
         char const* names[] = {"Rendimiento", "FPS", "Velocidad", "Etiquetas", "Atajos", "Config"};
-        float y = 86.f;
+        float y = 78.f;
         for (int i = 0; i < 6; i++) {
             auto bg = makeBox(96.f, 26.f, PILL);
             auto lbl = CCLabelBMFont::create(names[i], "bigFont.fnt");
@@ -360,13 +416,20 @@ protected:
                 this->selectTab(i);
             });
             m_buttonMenu->addChildAtPosition(btn, Anchor::Center, {-170.f, y});
-            y -= 35.f;
+            y -= 33.f;
         }
 
         m_info = CCLabelBMFont::create("", "bigFont.fnt");
         m_info->setScale(.33f);
         m_info->setColor(GRAY);
-        m_mainLayer->addChildAtPosition(m_info, Anchor::Center, {40.f, -114.f});
+        m_info->setPosition({cx + 20.f, cy - 118.f});
+        m_mainLayer->addChild(m_info);
+
+        auto ver = CCLabelBMFont::create("v1.3", "bigFont.fnt");
+        ver->setScale(.28f);
+        ver->setColor(GRAY);
+        ver->setPosition({cx + 200.f, cy - 118.f});
+        m_mainLayer->addChild(ver);
 
         this->selectTab(0);
         m_mainLayer->setScale(static_cast<float>(Mod::get()->getSavedValue<int>("ui-scale", 100)) / 100.f);
