@@ -5,8 +5,8 @@
 using namespace geode::prelude;
 
 class $modify(NoDeathFx, PlayerObject) {
-    void playDeathEffect() {
-        if (g_noDeathFx) return;
-        PlayerObject::playDeathEffect();
-    }
+ void playDeathEffect() {
+ if (g_noDeathFx) return;
+ PlayerObject::playDeathEffect();
+ }
 };
