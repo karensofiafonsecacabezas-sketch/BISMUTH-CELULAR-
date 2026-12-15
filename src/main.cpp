@@ -25,6 +25,7 @@ static ccColor3B const ORANGE = {255, 140, 0};
 static ccColor3B const BORDER = {74, 80, 110};
 static ccColor3B const BG = {37, 41, 60};
 static ccColor3B const BOX = {49, 54, 80};
+static ccColor3B const BOXLINE = {96, 104, 140};
 static ccColor3B const LAV = {226, 226, 255};
 static ccColor3B const INK = {30, 32, 48};
 static ccColor3B const WHITE = {255, 255, 255};
@@ -210,30 +211,34 @@ protected:
     }
 
     void addHeader(char const* text, float y) {
-        this->addText(text, -108.f, y, .7f, LAV);
+        this->addText(text, -108.f, y, .85f, LAV);
     }
 
     void addNote(char const* text, float y) {
-        this->addText(text, -108.f, y, .5f, GRAY);
+        this->addText(text, -108.f, y, .55f, GRAY);
     }
 
     void addToggle(char const* key, char const* name, char const* info, int col, float y) {
-        float x = col == 0 ? -98.f : 74.f;
+        float x = col == 0 ? -100.f : 78.f;
         std::string k = key;
         bool cur = Mod::get()->getSavedValue<bool>(k, false);
 
-        auto box = makeBox(20.f, 20.f, BOX);
+        auto box = makeRect(26.f, 26.f, BOXLINE);
+        auto inner = makeRect(24.f, 24.f, BOX);
+        inner->setPosition({13.f, 13.f});
+        box->addChild(inner);
         auto chk = CCNode::create();
-        auto s1 = makeRect(9.f, 3.f, WHITE);
-        s1->setPosition({6.f, 8.f});
+        auto s1 = makeRect(10.f, 4.f, WHITE);
+        s1->setPosition({8.f, 10.f});
         s1->setRotation(45.f);
-        auto s2 = makeRect(15.f, 3.f, WHITE);
-        s2->setPosition({11.f, 10.f});
+        auto s2 = makeRect(18.f, 4.f, WHITE);
+        s2->setPosition({14.f, 13.f});
         s2->setRotation(-45.f);
         chk->addChild(s1);
         chk->addChild(s2);
         chk->setVisible(cur);
         box->addChild(chk);
+
         auto btn = CCMenuItemExt::createSpriteExtra(box, [k, chk](CCMenuItemSpriteExtra*) {
             bool now = !Mod::get()->getSavedValue<bool>(k, false);
             Mod::get()->setSavedValue<bool>(k, now);
@@ -242,16 +247,16 @@ protected:
         });
         m_buttonMenu->addChildAtPosition(btn, Anchor::Center, {x, y});
         m_dyn.push_back(btn);
-        this->addText(name, x + 16.f, y, .6f, WHITE);
+        this->addText(name, x + 18.f, y, .72f, WHITE);
 
         auto isp = CCSprite::createWithSpriteFrameName("GJ_infoIcon_001.png");
-        isp->setScale(.42f);
+        isp->setScale(.5f);
         std::string title = name;
         std::string desc = info;
         auto ib = CCMenuItemExt::createSpriteExtra(isp, [title, desc](CCMenuItemSpriteExtra*) {
             FLAlertLayer::create(title.c_str(), desc, "OK")->show();
         });
-        m_buttonMenu->addChildAtPosition(ib, Anchor::Center, {x + 157.f, y});
+        m_buttonMenu->addChildAtPosition(ib, Anchor::Center, {x + 152.f, y});
         m_dyn.push_back(ib);
     }
 
@@ -260,7 +265,7 @@ protected:
         Pill p;
         p.bg = makeBox(w, 24.f, BOX);
         p.lbl = CCLabelBMFont::create(text.c_str(), "chatFont.fnt");
-        p.lbl->setScale(.75f);
+        p.lbl->setScale(.85f);
         p.lbl->setPosition({w / 2.f, 12.f});
         p.bg->addChild(p.lbl);
         auto btn = CCMenuItemExt::createSpriteExtra(p.bg, [cb](CCMenuItemSpriteExtra*) {
@@ -313,24 +318,28 @@ protected:
         if (m_tab == 0) {
             this->addToggle("perf-particles", "Sin particulas", "Oculta las particulas del juego. Es lo que mas ayuda en niveles pesados.", 0, 104.f);
             this->addToggle("perf-death", "Sin efecto de muerte", "Quita la explosion al morir.", 1, 104.f);
-            this->addToggle("perf-ldm", "LDM automatico", "Activa el modo de bajo detalle al entrar a un nivel que lo tenga.", 0, 74.f);
-            this->addToggle("perf-shake", "Sin sacudida de camara", "Evita que la camara tiemble con los efectos del nivel.", 1, 74.f);
-            this->addToggle("perf-trail", "Sin estela del jugador", "Oculta la estela que deja el jugador.", 0, 44.f);
-            this->addToggle("pause-saver", "Ahorro en pausa", "Baja a 30 FPS mientras el juego esta en pausa para gastar menos bateria.", 1, 44.f);
-            this->addToggle("menu-saver", "Ahorro en menus", "Baja a 30 FPS fuera de los niveles para gastar menos bateria.", 0, 14.f);
-            this->addNote("El LDM se aplica al entrar a un nivel que lo tenga", -22.f);
+            this->addToggle("perf-ldm", "LDM automatico", "Activa el modo de bajo detalle al entrar a un nivel que lo tenga.", 0, 72.f);
+            this->addToggle("perf-shake", "Sin sacudida de camara", "Evita que la camara tiemble con los efectos del nivel.", 1, 72.f);
+            this->addToggle("perf-trail", "Sin estela del jugador", "Oculta la estela que deja el jugador.", 0, 40.f);
+            this->addToggle("pause-saver", "Ahorro en pausa", "Baja a 30 FPS en pausa para gastar menos bateria.", 1, 40.f);
+            this->addToggle("menu-saver", "Ahorro en menus", "Baja a 30 FPS fuera de los niveles para gastar menos bateria.", 0, 8.f);
+            this->addNote("El LDM se aplica al entrar a un nivel que lo tenga", -28.f);
         } else if (m_tab == 1) {
+            this->addToggle("confirm-restart", "Confirmar reiniciar", "Pide confirmacion antes de reiniciar el nivel desde la pausa.", 0, 104.f);
+            this->addToggle("confirm-quit", "Confirmar salir", "Pide confirmacion antes de salir del nivel desde la pausa.", 1, 104.f);
+            this->addNote("Mas opciones de nivel llegan en las proximas versiones", 60.f);
+        } else if (m_tab == 2) {
             this->addHeader("Limite de FPS", 104.f);
             float x = -80.f;
             for (int c : {30, 60, 90, 120}) {
-                this->addFpsPill(c, x, 74.f);
+                this->addFpsPill(c, x, 72.f);
                 x += 62.f;
             }
-            this->addHeader("Ahorro", 36.f);
-            this->addToggle("menu-saver", "Ahorro en menus", "Baja a 30 FPS fuera de los niveles para gastar menos bateria.", 0, 8.f);
-            this->addToggle("lbl-fps", "Mostrar FPS real", "Muestra en pantalla los FPS que de verdad dibuja tu celular.", 1, 8.f);
-            this->addNote("El limite baja los FPS, no puede pasar de tu pantalla", -26.f);
-        } else if (m_tab == 2) {
+            this->addHeader("Ahorro", 34.f);
+            this->addToggle("menu-saver", "Ahorro en menus", "Baja a 30 FPS fuera de los niveles para gastar menos bateria.", 0, 4.f);
+            this->addToggle("lbl-fps", "Mostrar FPS real", "Muestra en pantalla los FPS que de verdad dibuja tu celular.", 1, 4.f);
+            this->addNote("El limite baja los FPS, no puede pasar de tu pantalla", -30.f);
+        } else if (m_tab == 3) {
             this->addHeader("Velocidad del juego", 104.f);
             this->addPill("-", -60.f, 72.f, 34.f, [this]() { this->stepSpeed(-0.05f); });
             this->addPill("+", 140.f, 72.f, 34.f, [this]() { this->stepSpeed(0.05f); });
@@ -350,14 +359,14 @@ protected:
                 this->addSpeedPill(s, x, 8.f);
                 x += 62.f;
             }
-            this->addToggle("speed-gameplay", "Solo dentro de niveles", "La velocidad solo se aplica jugando, no en los menus.", 0, -28.f);
-        } else if (m_tab == 3) {
+            this->addToggle("speed-gameplay", "Solo dentro de niveles", "La velocidad solo se aplica jugando, no en los menus.", 0, -30.f);
+        } else if (m_tab == 4) {
             this->addToggle("lbl-fps", "FPS real", "Muestra los FPS reales en pantalla.", 0, 104.f);
             this->addToggle("lbl-clock", "Reloj", "Muestra la hora en pantalla.", 1, 104.f);
-            this->addToggle("lbl-pct", "Porcentaje", "Muestra el porcentaje del nivel mientras juegas.", 0, 74.f);
-            this->addToggle("lbl-speed", "Velocidad", "Muestra la velocidad actual del juego.", 1, 74.f);
-            this->addToggle("lbl-session", "Tiempo de sesion", "Muestra cuanto tiempo llevas con el juego abierto.", 0, 44.f);
-        } else if (m_tab == 4) {
+            this->addToggle("lbl-pct", "Porcentaje", "Muestra el porcentaje del nivel mientras juegas.", 0, 72.f);
+            this->addToggle("lbl-speed", "Velocidad", "Muestra la velocidad actual del juego.", 1, 72.f);
+            this->addToggle("lbl-session", "Tiempo de sesion", "Muestra cuanto tiempo llevas con el juego abierto.", 0, 40.f);
+        } else if (m_tab == 5) {
             this->addHeader("Atajos", 104.f);
             this->addPill("Cerrar menu", -28.f, 70.f, 160.f, [this]() {
                 this->onClose(nullptr);
@@ -367,7 +376,8 @@ protected:
                     "perf-particles", "perf-death", "perf-ldm", "perf-shake",
                     "perf-trail", "pause-saver", "speed-gameplay", "menu-saver",
                     "lbl-fps", "lbl-clock", "lbl-pct", "lbl-speed", "lbl-session",
-                    "ui-right", "ui-big", "ui-white", "ui-dim", "hide-pause-btn"
+                    "ui-right", "ui-big", "ui-white", "ui-dim", "hide-pause-btn",
+                    "confirm-restart", "confirm-quit"
                 };
                 for (auto k : keys) Mod::get()->setSavedValue<bool>(k, false);
                 g_speed = 1.f;
@@ -378,13 +388,13 @@ protected:
                 this->onClose(nullptr);
             });
         } else {
-            this->addHeader("Etiquetas", 104.f);
-            this->addToggle("ui-right", "A la derecha", "Mueve las etiquetas a la esquina derecha.", 0, 76.f);
-            this->addToggle("ui-big", "Grandes", "Hace mas grandes las etiquetas.", 1, 76.f);
-            this->addToggle("ui-white", "Blancas", "Cambia las etiquetas de naranja a blanco.", 0, 46.f);
-            this->addToggle("ui-dim", "Translucidas", "Hace las etiquetas semitransparentes.", 1, 46.f);
+            this->addHeader("Etiquetas", 108.f);
+            this->addToggle("ui-right", "A la derecha", "Mueve las etiquetas a la esquina derecha.", 0, 80.f);
+            this->addToggle("ui-big", "Grandes", "Hace mas grandes las etiquetas.", 1, 80.f);
+            this->addToggle("ui-white", "Blancas", "Cambia las etiquetas de naranja a blanco.", 0, 48.f);
+            this->addToggle("ui-dim", "Translucidas", "Hace las etiquetas semitransparentes.", 1, 48.f);
             this->addHeader("Menu", 14.f);
-            this->addText("Tamano de la interfaz", -108.f, -10.f, .6f, WHITE);
+            this->addText("Tamano de la interfaz", -108.f, -10.f, .72f, WHITE);
             float x = -80.f;
             for (int s : {80, 100, 120}) {
                 this->addPill(fmt::format("{}%", s), x, -36.f, 54.f, [this, s]() {
@@ -393,7 +403,7 @@ protected:
                 });
                 x += 62.f;
             }
-            this->addToggle("hide-pause-btn", "Ocultar boton en pausa", "Quita el boton V de la pantalla de pausa. El del menu principal se queda.", 0, -70.f);
+            this->addToggle("hide-pause-btn", "Ocultar boton en pausa", "Quita el boton V de la pantalla de pausa. El del menu principal se queda.", 0, -72.f);
         }
         this->refresh();
     }
@@ -410,12 +420,12 @@ protected:
         inner->setPosition({cx, cy});
         m_mainLayer->addChild(inner, -6);
 
-        char const* names[] = {"Rendimiento", "FPS", "Velocidad", "Etiquetas", "Atajos", "Interfaz"};
-        float y = 98.f;
-        for (int i = 0; i < 6; i++) {
+        char const* names[] = {"Rendimiento", "Nivel", "FPS", "Velocidad", "Etiquetas", "Atajos", "Interfaz"};
+        float y = 100.f;
+        for (int i = 0; i < 7; i++) {
             auto bg = makeBox(118.f, 26.f, BOX);
             auto lbl = CCLabelBMFont::create(names[i], "chatFont.fnt");
-            lbl->setScale(.8f);
+            lbl->setScale(.95f);
             lbl->setPosition({59.f, 13.f});
             bg->addChild(lbl);
             m_tabBg.push_back(bg);
@@ -424,17 +434,17 @@ protected:
                 this->selectTab(i);
             });
             m_buttonMenu->addChildAtPosition(btn, Anchor::Center, {-183.f, y});
-            y -= 34.f;
+            y -= 31.f;
         }
 
         auto brand = CCLabelBMFont::create("VERITY.MOD", "bigFont.fnt");
         brand->setScale(.38f);
         brand->setColor(ORANGE);
-        brand->setPosition({cx - 183.f, cy - 112.f});
+        brand->setPosition({cx - 183.f, cy - 122.f});
         m_mainLayer->addChild(brand);
 
         m_info = CCLabelBMFont::create("", "chatFont.fnt");
-        m_info->setScale(.55f);
+        m_info->setScale(.6f);
         m_info->setColor(GRAY);
         m_info->setPosition({cx + 55.f, cy - 126.f});
         m_mainLayer->addChild(m_info);
@@ -494,4 +504,4 @@ $on_mod(Loaded) {
     g_speed = 1.f;
     refreshFlags();
     tickFps();
-}
+} 
