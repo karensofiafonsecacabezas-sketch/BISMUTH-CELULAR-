@@ -5,13 +5,27 @@ on:
   push:
     branches:
       - "**"
+    paths-ignore:
+      - "README.md"
+      - "**.md"
+
+permissions:
+  contents: read
+
+# Si empujas dos veces seguidas, cancela la compilacion vieja en vez de
+# dejar dos builds peleando por el mismo artefacto.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
     name: Build Android64
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
       - name: Build the mod
         id: build
@@ -20,7 +34,37 @@ jobs:
           target: Android64
           sdk: latest
 
-      - uses: actions/upload-artifact@v4
+      - name: Revisar que salio un .geode
+        id: find_geode
+        run: |
+          echo "Salida: ${{ steps.build.outputs.build-output }}"
+          GEODE_FILE="$(find "${{ steps.build.outputs.build-output }}" -name "*.geode" -print -quit)"
+          [ -n "$GEODE_FILE" ] || { echo "::error::No se genero ningun .geode"; exit 1; }
+          echo "Geode: $GEODE_FILE" >> "$GITHUB_OUTPUT"
+
+      # Geode busca el binario como "<id de mod.json>.<plataforma>.so".
+      # Si el nombre no coincide, el launcher falla al cargar con
+      # "Unable to find platform binary under the name ...".
+      - name: Verificar el binario Android64 dentro del .geode
+        run: |
+          unzip -l "${{ steps.find_geode.outputs.Geode }}"
+          unzip -l "${{ steps.find_geode.outputs.Geode }}" \
+            | grep -E "bismuth\.panel\.android64\.so" \
+            || { echo "::error::El .geode no contiene bismuth.panel.android64.so"; exit 1; }
+          echo "OK: el paquete contiene bismuth.panel.android64.so"
+
+      # Copia el .geode con un nombre legible para que sea obvio cual
+      # descarga instalar en el launcher.
+      - name: Preparar el paquete final
+        id: package
+        run: |
+          cp "${{ steps.find_geode.outputs.Geode }}" "$RUNNER_TEMP/VERITY.MOD-v1.5.0.geode"
+          echo "Paquete: $RUNNER_TEMP/VERITY.MOD-v1.5.0.geode" >> "$GITHUB_OUTPUT"
+
+      - name: Subir artefacto
+        uses: actions/upload-artifact@v4
         with:
-          name: bismuth-panel
-          path: ${{ steps.build.outputs.build-output }}
+          name: VERITY.MOD-v1.5.0
+          path: ${{ steps.package.outputs.Paquete }}
+          if-no-files-found: error
+          retention-days: 30
