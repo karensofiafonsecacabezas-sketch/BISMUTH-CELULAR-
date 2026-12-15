@@ -1,26 +1,26 @@
 {
- "geode": "6.1.0",
- "gd": {
- "win": "2.2091",
- "android": "2.2091",
- "mac": "2.2091",
- "ios": "2.2091"
- },
- "id": "bismuth.panel",
- "name": "VERITY.MOD",
- "version": "v1.5.1",
- "developer": "VERITY",
- "description": "VERITY.MOD - panel de ajustes de 8 categorias para Geometry Dash (rendimiento, nivel, jugador, etiquetas, interfaz)",
- "dependencies": {
- "geode.node-ids": ">=v1.23.3"
- },
- "settings": {
- "fps-cap": {
- "type": "int",
- "name": "Limite de FPS",
- "default": 60,
- "min": 30,
- "max": 240
- }
- }
+  "geode": "6.1.0",
+  "gd": {
+    "win": "2.2091",
+    "android": "2.2091",
+    "mac": "2.2091",
+    "ios": "2.2091"
+  },
+  "id": "bismuth.panel",
+  "name": "VERITY.MOD",
+  "version": "v1.6.0",
+  "developer": "VERITY",
+  "description": "Panel de ajustes para Geometry Dash: rendimiento, nivel, jugador, etiquetas e interfaz",
+  "dependencies": {
+    "geode.node-ids": ">=v1.23.3"
+  },
+  "settings": {
+    "fps-cap": {
+      "type": "int",
+      "name": "Limite de FPS",
+      "default": 60,
+      "min": 30,
+      "max": 240
+    }
+  }
 }
