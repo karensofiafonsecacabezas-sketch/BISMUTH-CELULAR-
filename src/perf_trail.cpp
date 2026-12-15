@@ -7,8 +7,9 @@ using namespace geode::prelude;
 class $modify(NoTrail, PlayerObject) {
     void update(float dt) {
         PlayerObject::update(dt);
-        if (g_noTrail && m_regularTrail) {
-            m_regularTrail->setVisible(false);
+        // Antes solo se ocultaba: al apagar el ajuste la estela no volvia.
+        if (m_regularTrail) {
+            m_regularTrail->setVisible(!g_noTrail);
         }
     }
 };
