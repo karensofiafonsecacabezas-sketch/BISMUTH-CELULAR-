@@ -6,7 +6,9 @@ set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 project(BismuthPanel VERSION 1.0.0)
 
 add_library(${PROJECT_NAME} SHARED
-    src/main.cpp
+    src/entry.cpp
+    src/core.cpp
+    src/popup.cpp
     src/perf_particles.cpp
     src/perf_death.cpp
     src/perf_ldm.cpp
