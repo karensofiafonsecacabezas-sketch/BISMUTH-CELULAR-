@@ -9,6 +9,7 @@ add_library(${PROJECT_NAME} SHARED
     src/entry.cpp
     src/core.cpp
     src/popup.cpp
+    src/bot.cpp
     src/perf_particles.cpp
     src/perf_death.cpp
     src/perf_ldm.cpp
