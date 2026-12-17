@@ -5,10 +5,10 @@
 using namespace geode::prelude;
 
 class $modify(AutoLdm, PlayLayer) {
-    bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
+    bool init(GJGameLevel* level, bool dontCreateObjects) {
         if (g_autoLdm && level && level->m_lowDetailMode) {
             level->m_lowDetailModeToggled = true;
         }
-        return PlayLayer::init(level, useReplay, dontCreateObjects);
+        return PlayLayer::init(level, dontCreateObjects);
     }
 };
