@@ -1,9 +1,10 @@
-#include "popup_base.hpp"
+#include "popup_bot.hpp"
 
-class VerityPopup : public VerityBase {
+class VerityPopup : public VerityBot {
 protected:
     void buildTab() override {
         this->clearDyn();
+        this->resetBotUi();
         auto sz = m_mainLayer->getContentSize();
 
         if (m_tab == 0) {
@@ -52,10 +53,7 @@ protected:
                 x += 62.f;
             }
         } else if (m_tab == 3) {
-            this->addHeader("Bot", 104.f);
-            this->addText("Esta categoria queda reservada.", -108.f, 70.f, .6f, GRAY);
-            this->addText("Auto kill y sincronizacion con el bot necesitan ganchos", -108.f, 46.f, .6f, GRAY);
-            this->addText("que todavia no estan probados en tu version del juego.", -108.f, 24.f, .6f, GRAY);
+            this->buildBotTab();
         } else if (m_tab == 4) {
             this->addHeader("Creador", 104.f);
             this->addText("Esta categoria queda reservada.", -108.f, 70.f, .6f, GRAY);
